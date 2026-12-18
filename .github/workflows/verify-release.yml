@@ -36,7 +36,9 @@ jobs:
   build:
     name: Test and build release artifacts
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    # The parser test step alone takes 14-24 minutes and the slowest run so far took
+    # 27m19s, so a 30-minute limit left too little headroom for a slower runner.
+    timeout-minutes: 60
     permissions:
       contents: read
     env:
