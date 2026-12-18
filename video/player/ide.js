@@ -62,6 +62,11 @@ export class Ide {
     this.ops = [];          // scheduled operations, in order
     this.steps = [];        // [{ start, end }] of IDE steps, for step-scoped highlights and notes
     this.todo = config.todo || [];
+    this.labels = config.labels || {
+      explorer: 'Explorer', todo: 'To do', terminal: 'Terminal', building: 'Building…', noFile: '',
+      pos: (line, col) => `Ln ${line}, Col ${col}`,
+      origin: (date, message) => `${date} ${message}`,
+    };
   }
 
   // ---------- scheduling ----------
@@ -252,8 +257,8 @@ export class Ide {
         <span class="ide-ep">${episode.badge || ''}</span></div>
       <div class="ide-body">
         <div class="ide-side">
-          <div class="side-h">탐색기</div><div class="tree"></div>
-          <div class="side-h todo-h">이번 편에서 할 일</div><div class="todo"></div>
+          <div class="side-h">${this.labels.explorer}</div><div class="tree"></div>
+          <div class="side-h todo-h">${this.labels.todo}</div><div class="todo"></div>
         </div>
         <div class="ide-main">
           <div class="tabs"></div>
@@ -261,7 +266,7 @@ export class Ide {
           <div class="term"></div>
         </div>
       </div>
-      <div class="ide-status"><span class="st-lang">C#</span><span>UTF-8</span><span class="st-pos"></span></div>`;
+      <div class="ide-status"><span class="st-lang">C#</span><span>UTF-8</span>${this.originHtml()}<span class="st-pos"></span></div>`;
     stage.appendChild(root);
     this.root = root;
     this.el = {
@@ -274,6 +279,14 @@ export class Ide {
       pos: root.querySelector('.st-pos'),
     };
     this.lastKey = null;
+  }
+
+  // Where the code on screen comes from: the commit that first contains it, shown the way an
+  // editor's blame annotation would, in the status bar and after the line being typed.
+  originHtml() {
+    const o = this.config.origin;
+    if (!o) return '';
+    return `<span class="st-origin"><span class="st-commit">${o.commit}</span>${this.labels.origin(o.date, o.message || '')}</span>`;
   }
 
   render(t, visible) {
@@ -321,6 +334,7 @@ export class Ide {
           const before = highlightCSharp(line.t.slice(0, s.caret.col));
           const after = highlightCSharp(line.t.slice(s.caret.col));
           code = `${before}<span class="caret"></span>${after}`;
+          if (cfg.origin && line.t.trim()) code += `<span class="blame">${cfg.origin.commit} · ${cfg.origin.date}</span>`;
         }
         html += `<div class="${cls}" style="top:${(i - from) * lh}px"><span class="gut">${i + 1}</span><span class="tx">${code || '&#8203;'}</span></div>`;
       }
@@ -334,9 +348,9 @@ export class Ide {
         const row = i - from + (n.below ? 1 : 0);
         return `<div class="note ${n.below ? 'below' : ''}" style="top:${row * lh}px"><span class="arrow">${n.below ? '▲' : '◀'}</span>${n.text}</div>`;
       }).join('');
-      this.el.pos.textContent = s.caret ? `줄 ${s.caret.line + 1}, 열 ${s.caret.col + 1}` : '';
+      this.el.pos.textContent = s.caret ? this.labels.pos(s.caret.line + 1, s.caret.col + 1) : '';
     } else {
-      this.el.lines.innerHTML = '<div class="empty">파일을 아직 만들지 않았습니다</div>';
+      this.el.lines.innerHTML = `<div class="empty">${this.labels.noFile}</div>`;
       this.el.notes.innerHTML = '';
       this.el.pos.textContent = '';
     }
@@ -344,9 +358,9 @@ export class Ide {
     if (s.term) {
       const term = s.term;
       let out = `<div class="tl"><span class="pr">$</span> ${esc(term.cmd.slice(0, term.typed))}${term.typed < term.cmd.length || (!term.lines.length && !term.spinning) ? '<span class="caret"></span>' : ''}</div>`;
-      if (term.spinning) out += '<div class="tl dim">빌드 중…</div>';
+      if (term.spinning) out += `<div class="tl dim">${this.labels.building}</div>`;
       out += term.lines.map((l) => `<div class="tl ${l.c || ''}">${esc(l.t)}</div>`).join('');
-      this.el.term.innerHTML = `<div class="term-h">터미널</div><div class="term-b">${out}</div>`;
+      this.el.term.innerHTML = `<div class="term-h">${this.labels.terminal}</div><div class="term-b">${out}</div>`;
     } else {
       this.el.term.innerHTML = '';
     }

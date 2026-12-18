@@ -1,0 +1,11 @@
+{
+  "badge": "점검용",
+  "board.title": "칠판 장면",
+  "board.quote": "비단말은 생성 규칙의 왼쪽에 오는 기호입니다.",
+  "board.1": "칠판 장면의 자막이에요.",
+  "board.2": "생성 규칙은 <code>A → α</code> 꼴로 써요.",
+  "code.1": "편집기에서 <code>Symbol.cs</code>를 만들어요.",
+  "code.note": "추상 클래스",
+  "todo.one": "Symbol 만들기",
+  "origin.msg": "초기 커밋"
+}

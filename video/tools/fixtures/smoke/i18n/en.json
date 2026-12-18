@@ -1,0 +1,11 @@
+{
+  "badge": "Smoke test",
+  "board.title": "Board scene",
+  "board.quote": "A nonterminal is a symbol that appears on the left side of a production.",
+  "board.1": "This is a subtitle on a board scene.",
+  "board.2": "A production is written in the form <code>A → α</code>.",
+  "code.1": "In the editor, we create <code>Symbol.cs</code>.",
+  "code.note": "abstract class",
+  "todo.one": "Create Symbol",
+  "origin.msg": "initial commit"
+}

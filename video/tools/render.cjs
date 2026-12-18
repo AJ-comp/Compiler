@@ -7,6 +7,8 @@
 //   node video/tools/render.cjs video/ep01-symbol/episode.js --text            # .srt and script only
 //   node video/tools/render.cjs video/ep01-symbol/episode.js --frames 5,42.5   # PNG stills
 //   node video/tools/render.cjs video/ep01-symbol/episode.js --from 60 --to 90 # part of the video
+//   node video/tools/render.cjs video/ep01-symbol/episode.js --lang en          # another language
+//   node video/tools/render.cjs video/ep01-symbol/episode.js --check           # wrapped subtitles, missing strings
 
 const http = require('http');
 const fs = require('fs');
@@ -21,13 +23,14 @@ const TYPES = {
 };
 
 function parseArgs(argv) {
-  const args = { ep: null, out: null, fps: 30, text: false, frames: null, from: 0, to: null, crf: 18, check: false };
+  const args = { ep: null, out: null, fps: 30, text: false, frames: null, from: 0, to: null, crf: 18, check: false, lang: 'ko' };
   for (let i = 0; i < argv.length; i += 1) {
     const a = argv[i];
     if (a === '--out') args.out = argv[++i];
     else if (a === '--fps') args.fps = Number(argv[++i]);
     else if (a === '--text') args.text = true;
     else if (a === '--check') args.check = true;
+    else if (a === '--lang') args.lang = argv[++i];
     else if (a === '--frames') args.frames = argv[++i].split(',').map(Number);
     else if (a === '--from') args.from = Number(argv[++i]);
     else if (a === '--to') args.to = Number(argv[++i]);
@@ -81,7 +84,7 @@ function writeText(outDir, name, timeline, episode, files) {
 async function main() {
   const args = parseArgs(process.argv.slice(2));
   const epPath = path.resolve(args.ep);
-  const name = path.basename(path.dirname(epPath));
+  const name = `${path.basename(path.dirname(epPath))}.${args.lang}`;
   const outDir = path.resolve(args.out || path.join(path.dirname(epPath), 'out'));
   fs.mkdirSync(outDir, { recursive: true });
 
@@ -92,11 +95,13 @@ async function main() {
   page.on('pageerror', (e) => console.error('page error:', e.message));
   page.on('console', (m) => { if (m.type() === 'error') console.error('console:', m.text()); });
   const epUrl = `/${path.relative(ROOT, epPath).split(path.sep).join('/')}`;
-  await page.goto(`http://127.0.0.1:${port}/video/player/player.html?ep=${encodeURIComponent(epUrl)}`);
+  await page.goto(`http://127.0.0.1:${port}/video/player/player.html?ep=${encodeURIComponent(epUrl)}&lang=${args.lang}`);
   await page.waitForFunction(() => window.__ready === true, null, { timeout: 30000 });
 
   const timeline = await page.evaluate(() => window.__timeline);
   const episode = await page.evaluate(() => ({ badge: window.__episode.badge }));
+  const missing = await page.evaluate(() => [...(window.__missing || [])]);
+  if (missing.length) console.warn(`missing ${args.lang} strings: ${missing.join(', ')}`);
   const files = await page.evaluate((t) => {
     if (!window.__ide) return [];
     const s = window.__ide.stateAt(t);

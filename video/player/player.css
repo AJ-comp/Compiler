@@ -543,3 +543,13 @@ body {
 
 @keyframes jl-to-t { to { color: var(--t); } }
 @keyframes jl-to-nt { to { color: var(--nt); } }
+
+/* Per-language typefaces. */
+:root:lang(ja) body { font-family: 'Noto Sans CJK JP', 'Noto Sans JP', 'Noto Sans CJK KR', sans-serif; }
+:root:lang(en) body { font-family: 'Inter', 'Noto Sans CJK KR', sans-serif; }
+:root:lang(en) .cap, :root:lang(en) .quote, :root:lang(en) .todo .td { word-break: normal; }
+
+/* Origin of the code on screen (commit and date), like an editor's blame annotation. */
+.ide-status .st-origin { display: flex; align-items: center; gap: 10px; color: #b9c0d6; }
+.ide-status .st-commit { font-family: 'JetBrains Mono', monospace; color: var(--sym); }
+.editor .blame { margin-left: 34px; font-family: 'Noto Sans CJK KR', sans-serif; font-size: 20px; font-style: italic; color: #59617d; }

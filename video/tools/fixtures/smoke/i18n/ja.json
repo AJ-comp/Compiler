@@ -1,0 +1,11 @@
+{
+  "badge": "動作確認",
+  "board.title": "黒板の場面",
+  "board.quote": "非終端記号とは、生成規則の左辺に現れる記号です。",
+  "board.1": "黒板の場面の字幕です。",
+  "board.2": "生成規則は <code>A → α</code> の形で書きます。",
+  "code.1": "エディタで <code>Symbol.cs</code> を作ります。",
+  "code.note": "抽象クラス",
+  "todo.one": "Symbol を作る",
+  "origin.msg": "初回コミット"
+}

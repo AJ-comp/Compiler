@@ -8,9 +8,9 @@
 <body>
   <div id="stage"></div>
   <script type="module">
-    import { build } from './player.js';
+    import { build, loadEpisode } from './player.js';
     const params = new URLSearchParams(location.search);
-    const episode = (await import(params.get('ep'))).default;
+    const episode = await loadEpisode(params.get('ep'), params.get('lang') || 'ko');
     window.__episode = episode;
     const timeline = await build(episode, document.getElementById('stage'));
     // ?t=12.5 shows one moment; ?play plays in real time from ?t (or 0) for previewing.

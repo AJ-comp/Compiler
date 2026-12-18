@@ -22,11 +22,94 @@ const SCENE_FADE = 0.45;
 const OPS_LEAD = 0.45;   // IDE operations start this long after their subtitle appears
 const OPS_TAIL = 1.3;    // and the step lingers this long after the last one ends
 
-export function readingTime(step) {
+// Comfortable reading pace for subtitles without narration, per language
+// (characters per second after a fixed lead-in).
+const READING = {
+  ko: { base: 1.6, cps: 8.5, min: 3.4 },
+  ja: { base: 1.6, cps: 8, min: 3.4 },
+  en: { base: 1.4, cps: 15, min: 3.0 },
+};
+
+export function readingTime(step, lang = 'ko') {
+  const r = READING[lang] || READING.ko;
   const text = (step.cap || '').replace(/<br\s*\/?>/g, ' ').replace(/<[^>]+>/g, '');
   const chars = [...text].length;
-  // Comfortable reading pace for subtitles without narration.
-  return Math.max(3.4, 1.6 + chars / 8.5) + (step.extra || 0);
+  return Math.max(r.min, r.base + chars / r.cps) + (step.extra || 0);
+}
+
+// ---------- languages ----------
+//
+// Every text an episode shows lives in catalogs, so the same scenes render in any language:
+// video/i18n/<lang>.json holds the shared strings (series title, IDE labels, credits) and
+// <episode>/i18n/<lang>.json the episode's own. Episodes refer to them as "@key" for a whole
+// string (titles, subtitles, notes) or {{key}} inside HTML. Code typed in the IDE and build
+// output are never translated.
+
+async function loadCatalog(url) {
+  const res = await fetch(url);
+  if (!res.ok) return {};
+  return res.json();
+}
+
+export async function loadEpisode(epUrl, lang) {
+  const base = new URL(epUrl, location.href);
+  const mod = await import(base.href);
+  const [shared, own] = await Promise.all([
+    loadCatalog(new URL(`../i18n/${lang}.json`, import.meta.url)),
+    loadCatalog(new URL(`i18n/${lang}.json`, base)),
+  ]);
+  const missing = new Set();
+  const t = (key, vars = {}) => {
+    let text = own[key] ?? shared[key];
+    if (text == null) {
+      missing.add(key);
+      return `⟦${key}⟧`;
+    }
+    for (const [k, v] of Object.entries(vars)) text = text.replaceAll(`{${k}}`, v);
+    return text;
+  };
+  const episode = localize(mod.default, t);
+  episode.lang = lang;
+  episode.t = t;
+  window.__missing = missing;
+  return episode;
+}
+
+// Resolves "@key" strings and {{key}} placeholders in the fields that hold text.
+function localize(src, t) {
+  const text = (v) => {
+    if (typeof v !== 'string') return v;
+    if (/^@[\w.-]+$/.test(v)) return t(v.slice(1));
+    return v.replace(/\{\{([\w.-]+)\}\}/g, (_, key) => t(key));
+  };
+  const ep = { ...src };
+  for (const k of ['series', 'badge', 'title', 'css']) if (k in ep) ep[k] = text(ep[k]);
+  ep.scenes = src.scenes.map((scene) => ({
+    ...scene,
+    title: text(scene.title),
+    html: text(scene.html),
+    steps: scene.steps.map((step) => ({
+      ...step,
+      cap: text(step.cap),
+      ops: (step.ops || []).map((op) => (op.note ? { ...op, note: { ...op.note, text: text(op.note.text) } } : op)),
+    })),
+  }));
+  if (src.ide) {
+    ep.ide = {
+      ...src.ide,
+      title: text(src.ide.title),
+      tree: (src.ide.tree || []).map((n) => ({ ...n, note: text(n.note) })),
+      todo: (src.ide.todo || []).map((i) => ({ ...i, text: text(i.text) })),
+      origin: src.ide.origin ? { ...src.ide.origin, message: text(src.ide.origin.message) } : null,
+      labels: {
+        explorer: t('ide.explorer'), todo: t('ide.todo'), terminal: t('ide.terminal'),
+        building: t('ide.building'), noFile: t('ide.noFile'),
+        pos: (line, col) => t('ide.pos', { line, col }),
+        origin: (date, message) => t('ide.origin', { date, message }),
+      },
+    };
+  }
+  return ep;
 }
 
 function animation(name, start, dur, fill) {
@@ -34,6 +117,7 @@ function animation(name, start, dur, fill) {
 }
 
 export async function build(episode, stage) {
+  document.documentElement.lang = episode.lang || 'ko';
   const intervals = [];
   const captions = [];
   const scenes = [];
@@ -70,7 +154,7 @@ export async function build(episode, stage) {
     for (const step of scene.steps) {
       const stepIndex = globalStep++;
       stepStarts.push(t);
-      let dur = step.hold != null ? step.hold : readingTime(step);
+      let dur = step.hold != null ? step.hold : readingTime(step, episode.lang);
       if (kind === 'ide' && step.ops && step.ops.length) {
         const opsEnd = ide.schedule(step.ops, t + OPS_LEAD, t, stepIndex);
         dur = Math.max(dur, opsEnd - t + OPS_TAIL);
