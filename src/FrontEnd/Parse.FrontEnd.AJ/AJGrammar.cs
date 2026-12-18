@@ -97,6 +97,9 @@ namespace Parse.FrontEnd.AJ
 
 
 
+        // Since engine 0.6.0, Grammar.Optimization() rejects nonterminals that have no productions
+        // (GrammarProductivityException). The declarations commented out with '//' below have no
+        // rules yet, so they stay commented until rules are written for them.
         private NonTerminal ajProgram = new NonTerminal("AJProgram", true);
         private NonTerminal usingDcl = new NonTerminal("using_dcl");
         private NonTerminal namespaceDcl = new NonTerminal(nameof(namespaceDcl));
@@ -107,9 +110,9 @@ namespace Parse.FrontEnd.AJ
         private NonTerminal classDef = new NonTerminal(nameof(classDef));
 
         private NonTerminal memberDcl = new NonTerminal(nameof(memberDcl));
-        private NonTerminal memberFieldDef = new NonTerminal(nameof(memberFieldDef));
-        private NonTerminal memberPropDef = new NonTerminal(nameof(memberPropDef));
-        private NonTerminal memberFuncDef = new NonTerminal(nameof(memberFuncDef));
+//        private NonTerminal memberFieldDef = new NonTerminal(nameof(memberFieldDef));
+//        private NonTerminal memberPropDef = new NonTerminal(nameof(memberPropDef));
+//        private NonTerminal memberFuncDef = new NonTerminal(nameof(memberFuncDef));
 
         private NonTerminal functionDef = new NonTerminal("function_def");
         private NonTerminal creator = new NonTerminal(nameof(creator));
@@ -118,18 +121,18 @@ namespace Parse.FrontEnd.AJ
         private NonTerminal formalParamList = new NonTerminal("formal_param_list");
         private NonTerminal compoundSt = new NonTerminal(nameof(compoundSt));
         private NonTerminal declareVarSt = new NonTerminal(nameof(declareVarSt));
-        private NonTerminal declarationList = new NonTerminal("declaration_list");
+//        private NonTerminal declarationList = new NonTerminal("declaration_list");
         private NonTerminal defName = new NonTerminal(nameof(defName));
-        private NonTerminal memberCommon = new NonTerminal(nameof(memberCommon));
+//        private NonTerminal memberCommon = new NonTerminal(nameof(memberCommon));
         private NonTerminal declaratorVar = new NonTerminal("declarator");
-        private NonTerminal declaratorIdent = new NonTerminal(nameof(declaratorIdent));
+//        private NonTerminal declaratorIdent = new NonTerminal(nameof(declaratorIdent));
         private NonTerminal literalInt = new NonTerminal("opt_number");
         private NonTerminal literalDouble = new NonTerminal(nameof(literalDouble));
         private NonTerminal literalBool = new NonTerminal("opt_bool");
         private NonTerminal statementList = new NonTerminal("statement_list");
         private NonTerminal statement = new NonTerminal("statement");
         private NonTerminal expressionSt = new NonTerminal("expression_st");
-        private NonTerminal optExpression = new NonTerminal("opt_expression");
+//        private NonTerminal optExpression = new NonTerminal("opt_expression");
         private NonTerminal ifSt = new NonTerminal("if_st");
         private NonTerminal whileSt = new NonTerminal("while_st");
         private NonTerminal breakSt = new NonTerminal(nameof(breakSt));
@@ -137,7 +140,7 @@ namespace Parse.FrontEnd.AJ
         private NonTerminal returnSt = new NonTerminal("return_st");
         private NonTerminal expression = new NonTerminal("expression");
         private NonTerminal assignmentExp = new NonTerminal("assignment_exp");
-        private NonTerminal newAssignmentExp = new NonTerminal(nameof(newAssignmentExp));
+//        private NonTerminal newAssignmentExp = new NonTerminal(nameof(newAssignmentExp));
         private NonTerminal logicalOrExp = new NonTerminal("logical_or_exp");
         private NonTerminal logicalAndExp = new NonTerminal("logical_and_exp");
         private NonTerminal bitOrExp = new NonTerminal(nameof(bitOrExp));
